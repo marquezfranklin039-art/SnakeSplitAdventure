@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Snake Split Portals</title>
+<title>Snake - Cuadro Grande y División</title>
 <style>
 * {
   box-sizing: border-box;
@@ -11,8 +11,7 @@
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-html,
-body {
+html, body {
   margin: 0;
   padding: 0;
   width: 100%;
@@ -27,209 +26,97 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
-  padding: 12px 10px;
+  gap: 6px;
+  padding: 6px 8px;
 }
 .top-bar {
   width: 100%;
   max-width: 390px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
 }
 .stat-pill {
   background-color: #ffffff;
-  color: #1d4ed8;
+  color: #0f172a;
   border: 2px solid #2563eb;
-  border-radius: 18px;
-  padding: 6px 8px;
-  font-size: 13px;
-  font-weight: 800;
+  border-radius: 16px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: bold;
   line-height: 1.15;
   text-align: center;
+  white-space: nowrap;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
 }
 .act-pill {
-  background-color: #f1f5f9;
+  background-color: #ffffff;
   color: #0f172a;
   border: 2px solid #94a3b8;
-  border-radius: 16px;
-  padding: 8px 10px;
-  font-size: 13px;
-  font-weight: 700;
+  border-radius: 14px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-}
-.act-pill:active {
-  background-color: #e2e8f0;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
 #board-wrap {
   position: relative;
   width: 356px;
-  height: 410px;
+  height: 360px;
   background-color: #f8fbff;
   border: 3px solid #2563eb;
-  border-radius: 18px;
+  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.15);
+  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.16);
 }
 #cv {
+  position: relative;
+  z-index: 2;
   display: block;
   width: 356px;
-  height: 410px;
+  height: 360px;
 }
-#level-banner {
-  display: none;
-  position: absolute;
-  top: 18px;
-  left: 16px;
-  right: 16px;
-  background-color: #ffffff;
-  border: 2.5px solid #0284c7;
-  border-radius: 14px;
-  padding: 12px 14px;
-  text-align: center;
-  z-index: 10;
-  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.16);
-}
-#level-banner-title {
-  font-size: 18px;
-  font-weight: 900;
-  color: #0284c7;
-  letter-spacing: 0.2px;
-}
-#level-banner-sub {
-  margin-top: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #0f172a;
-}
-#modal-overlay {
-  display: none;
+#snake-svg {
   position: absolute;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.28);
-  z-index: 20;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
+  width: 356px;
+  height: 360px;
+  z-index: 3;
+  pointer-events: none;
 }
-.modal-card {
-  width: 100%;
-  max-width: 290px;
+#alert-box {
+  display: none;
+  position: absolute;
+  top: 105px;
+  left: 22px;
+  right: 22px;
   background-color: #ffffff;
   border: 2.5px solid #2563eb;
-  border-radius: 16px;
-  padding: 16px;
+  border-radius: 14px;
+  padding: 10px;
   text-align: center;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.24);
+  z-index: 10;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
 }
-.modal-title {
+#alert-title {
   font-size: 16px;
-  font-weight: 800;
-  color: #1e3a8a;
-  margin-bottom: 8px;
+  font-weight: 900;
+  color: #1d4ed8;
 }
-.modal-text {
-  font-size: 13px;
-  font-weight: 600;
+#alert-sub {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: bold;
   color: #334155;
-  margin-bottom: 12px;
 }
-.modal-btn {
+#alert-btn {
+  margin-top: 8px;
   background-color: #0284c7;
   color: #ffffff;
   border: none;
-  border-radius: 10px;
-  padding: 8px 16px;
-  margin: 4px;
-  font-size: 13px;
-  font-weight: 700;
-  cursor: pointer;
-}
-.modal-btn.sec {
-  background-color: #e2e8f0;
-  color: #0f172a;
-}
-.bottom-bar {
-  width: 100%;
-  max-width: 390px;
-  display: grid;
-  grid-template-columns: 1fr 1.35fr 1fr;
-  gap: 8px;
-  margin-top: 2px;
-}
-.nav-btn {
-  background-color: #f8fafc;
-  color: #0f172a;
-  border: 2px solid #94a3b8;
-  border-radius: 14px;
-  padding: 12px 8px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
-}
-.nav-btn:active {
-  background-color: #e2e8f0;
-}
-.center-action-btn {
-  background-color: #0284c7;
-  color: #ffffff;
-  border: 2px solid #0369a1;
-  border-radius: 14px;
-  padding: 12px 10px;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
-}
-.center-action-btn.split-mode {
-  background-color: #16a34a;
-  border-color: #15803d;
-  box-shadow: 0 3px 8px rgba(22, 163, 74, 0.25);
-}
-.center-action-btn:active {
-  filter: brightness(0.95);
-}
-</style>
-</head>
-<body>
-  <div class="top-bar">
-    <div class="stat-pill" id="ui-lvl">Nivel 1 /<br />100</div>
-    <div class="stat-pill" id="ui-pts">0 /<br />300</div>
-    <button type="button" class="act-pill" id="btn-pause">Pausa</button>
-    <button type="button" class="act-pill" id="btn-set">Ajustes</button>
-  </div>
-
-  <div id="board-wrap">
-    <canvas id="cv" width="356" height="410"></canvas>
-
-    <div id="level-banner">
-      <div id="level-banner-title">¡NIVEL 1 LISTO!</div>
-      <div id="level-banner-sub">Toca Otro Nivel para continuar</div>
-    </div>
-
-    <div id="modal-overlay">
-      <div class="modal-card" id="modal-card">
-        <div class="modal-title" id="modal-title">Pausa</div>
-        <div class="modal-text" id="modal-text">Juego en pausa.</div>
-        <div id="modal-actions"></div>
-      </div>
-    </div>
-  </div>
-
-  <div class="bottom-bar">
-    <button type="button" class="nav-btn" id="btn-left">◀ Izq</button>
-    <button type="button" class="center-action-btn" id="btn-center">▶ Otro Nivel</button>
-    <button type="button" class="nav-btn" id="btn-right">Der ▶</button>
-  </div>
-
-  <script>
-  (function () {
-    "use strict";
-
-    var LOGICAL_W = 356;
-    var LOGICAL_H = 410;
-    var COLS = 16;
-    
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: bold;
