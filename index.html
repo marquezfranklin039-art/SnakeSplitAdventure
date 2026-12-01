@@ -3,21 +3,27 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>Snake Split Adventure</title>
+<title>Snake Split Adventure - Edición Joystick</title>
 <style>
+/* ============================================================================
+   1. ESTILOS BASE Y DISEÑO GENERAL
+   ============================================================================ */
 * {
   box-sizing: border-box;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-html, body {
+
+html,
+body {
   margin: 0;
   padding: 0;
   width: 100%;
   min-height: 100%;
   touch-action: manipulation;
 }
+
 body {
   background: linear-gradient(180deg, #e8f1fc 0%, #dcebfa 100%);
   color: #0f172a;
@@ -29,6 +35,10 @@ body {
   gap: 8px;
   padding: 8px;
 }
+
+/* ============================================================================
+   2. BARRA SUPERIOR DE MARCADORES Y ACCIONES
+   ============================================================================ */
 .top-bar {
   width: 100%;
   max-width: 390px;
@@ -37,6 +47,7 @@ body {
   justify-content: space-between;
   gap: 6px;
 }
+
 .stat-pill {
   background-color: #ffffff;
   color: #0f172a;
@@ -50,6 +61,7 @@ body {
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
 }
+
 .act-pill {
   background-color: #ffffff;
   color: #0f172a;
@@ -61,64 +73,75 @@ body {
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
+
 .act-pill:active {
   background-color: #e2e8f0;
 }
+
+/* ============================================================================
+   3. TABLERO PRINCIPAL Y VENTANAS EMERGENTES
+   ============================================================================ */
 #board-wrap {
   position: relative;
   width: 350px;
-  height: 440px;
+  height: 430px;
   background-color: #f8fbff;
   border: 3px solid #2563eb;
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(30, 64, 175, 0.16);
 }
+
 #cv {
   display: block;
   width: 350px;
-  height: 440px;
+  height: 430px;
 }
+
 #alert-box {
   display: none;
   position: absolute;
-  top: 132px;
+  top: 126px;
   left: 22px;
   right: 22px;
   background-color: #ffffff;
   border: 2.5px solid #2563eb;
   border-radius: 14px;
-  padding: 10px 12px;
+  padding: 12px;
   text-align: center;
   z-index: 10;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
 }
+
 #alert-title {
   font-size: 17px;
   font-weight: 900;
   color: #1d4ed8;
 }
+
 #alert-sub {
-  margin-top: 3px;
+  margin-top: 4px;
   font-size: 12px;
   font-weight: bold;
   color: #334155;
 }
+
 #alert-btn {
-  margin-top: 8px;
+  margin-top: 10px;
   background-color: #0284c7;
   color: #ffffff;
   border: none;
   border-radius: 8px;
-  padding: 6px 16px;
+  padding: 7px 18px;
   font-size: 12px;
   font-weight: bold;
   cursor: pointer;
 }
+
 #settings-box {
   display: none;
   position: absolute;
-  top: 90px;
+  top: 86px;
   left: 26px;
   right: 26px;
   background-color: #ffffff;
@@ -129,12 +152,14 @@ body {
   z-index: 15;
   box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
 }
+
 .set-title {
   font-size: 14px;
   font-weight: bold;
   color: #1e3a8a;
   margin-bottom: 8px;
 }
+
 .set-btn {
   background-color: #eff6ff;
   color: #0f172a;
@@ -146,40 +171,113 @@ body {
   font-weight: bold;
   cursor: pointer;
 }
-.bottom-pad {
+
+/* ============================================================================
+   4. PANEL INFERIOR CON JOYSTICK TÁCTIL Y BOTONES DE ACCIÓN
+   ============================================================================ */
+.bottom-controls {
   width: 100%;
   max-width: 390px;
-  display: grid;
-  grid-template-columns: 1fr 1fr 1.15fr 1fr;
-  gap: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 6px;
 }
-.pad-btn {
+
+#joystick-pad {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #dbeafe 75%, #bfdbfe 100%);
+  border: 2.5px solid #2563eb;
+  box-shadow: inset 0 2px 6px rgba(30, 64, 175, 0.16), 0 4px 10px rgba(15, 23, 42, 0.12);
+  touch-action: none;
+  flex-shrink: 0;
+}
+
+.joy-guide {
+  position: absolute;
+  font-size: 10px;
+  font-weight: bold;
+  color: #1d4ed8;
+  pointer-events: none;
+}
+
+.joy-up { top: 4px; left: 50%; transform: translateX(-50%); }
+.joy-down { bottom: 4px; left: 50%; transform: translateX(-50%); }
+.joy-left { left: 6px; top: 50%; transform: translateY(-50%); }
+.joy-right { right: 6px; top: 50%; transform: translateY(-50%); }
+
+#joystick-knob {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: linear-gradient(145deg, #3b82f6 0%, #1d4ed8 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.28);
+  pointer-events: none;
+  transition: left 0.05s ease-out, top 0.05s ease-out;
+}
+
+.action-stack {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.ctrl-btn {
   background-color: #ffffff;
   color: #0f172a;
   border: 2px solid #94a3b8;
   border-radius: 12px;
-  padding: 11px 4px;
+  padding: 11px 8px;
   font-size: 13px;
   font-weight: bold;
   cursor: pointer;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
 }
-.pad-btn:active {
+
+.ctrl-btn:active {
   background-color: #e2e8f0;
 }
-.pad-btn.split-btn {
+
+.ctrl-btn.split-btn {
   background-color: #16a34a;
   color: #ffffff;
   border: 2px solid #15803d;
 }
-.pad-btn.restart-btn {
+
+.ctrl-btn.split-btn:active {
+  background-color: #15803d;
+}
+
+.ctrl-btn.restart-btn {
   background-color: #0284c7;
   color: #ffffff;
   border: 2px solid #0369a1;
 }
+
+.ctrl-btn.restart-btn:active {
+  background-color: #0369a1;
+}
 </style>
 </head>
+
 <body>
+  <!-- Encabezado con nivel, puntaje, pausa y ajustes -->
   <div class="top-bar">
     <div class="stat-pill" id="ui-lvl">Nivel 1 /<br />100</div>
     <div class="stat-pill" id="ui-pts">0 /<br />300</div>
@@ -187,44 +285,86 @@ body {
     <button type="button" class="act-pill" id="btn-set">Ajustes</button>
   </div>
 
+  <!-- Área de juego -->
   <div id="board-wrap">
-    <canvas id="cv" width="350" height="440"></canvas>
+    <canvas id="cv" width="350" height="430"></canvas>
 
     <div id="alert-box">
       <div id="alert-title">¡CHOCASTE!</div>
-      <div id="alert-sub">Toca Reiniciar para jugar de nuevo</div>
+      <div id="alert-sub">Tocaste el margen. Toca Reiniciar para jugar de nuevo</div>
       <button type="button" id="alert-btn">Reiniciar</button>
     </div>
 
     <div id="settings-box">
-      <div class="set-title">Ajustes</div>
+      <div class="set-title">Ajustes del Juego</div>
       <button type="button" class="set-btn" id="opt-snd">Sonido: Activado</button>
       <button type="button" class="set-btn" id="opt-close">Cerrar</button>
     </div>
   </div>
 
-  <div class="bottom-pad">
-    <button type="button" class="pad-btn" id="btn-left">◀ Izq</button>
-    <button type="button" class="pad-btn split-btn" id="btn-split">Dividir</button>
-    <button type="button" class="pad-btn restart-btn" id="btn-restart">↻ Reiniciar</button>
-    <button type="button" class="pad-btn" id="btn-right">Der ▶</button>
+  <!-- Controles tipo joystick + dividir y reiniciar -->
+  <div class="bottom-controls">
+    <div id="joystick-pad" aria-label="Joystick de dirección">
+      <span class="joy-guide joy-up">▲</span>
+      <span class="joy-guide joy-down">▼</span>
+      <span class="joy-guide joy-left">◀</span>
+      <span class="joy-guide joy-right">▶</span>
+      <div id="joystick-knob"></div>
+    </div>
+
+    <div class="action-stack">
+      <button type="button" class="ctrl-btn split-btn" id="btn-split">✂ Dividir Serpiente</button>
+      <div class="action-row">
+        <button type="button" class="ctrl-btn" id="btn-left">◀ Izq</button>
+        <button type="button" class="ctrl-btn" id="btn-right">Der ▶</button>
+      </div>
+      <button type="button" class="ctrl-btn restart-btn" id="btn-restart">↻ Reiniciar</button>
+    </div>
   </div>
 
   <script>
   (function () {
-    var LOGICAL_W = 350;
-    var LOGICAL_H = 440;
-    var COLS = 16;
-    var ROWS = 20;
-    var S = 20;
-    var OX = 15;
-    var OY = 20;
+    "use strict";
 
+    /* ========================================================================
+       A. CONSTANTES DEL TABLERO Y CONFIGURACIÓN DE RITMO
+       ======================================================================== */
+    var LOGICAL_W = 350;
+    var LOGICAL_H = 430;
+    var COLS = 16;
+    var ROWS = 19;
+    var CELL_SIZE = 20;
+    var OFFSET_X = 15;
+    var OFFSET_Y = 20;
+
+    var BASE_STEP_MS = 270;
+    var MIN_STEP_MS = 165;
+    var POINTS_PER_FRUIT = 10;
+    var LEVEL_GOAL_STEP = 300;
+    var MAX_LEVEL = 100;
+
+    var DIRS = [
+      { x: 1, y: 0 },   // 0: Derecha
+      { x: 0, y: 1 },   // 1: Abajo
+      { x: -1, y: 0 },  // 2: Izquierda
+      { x: 0, y: -1 }   // 3: Arriba
+    ];
+
+    var SPLIT_PALETTES = [
+      { color: "#15803d", headColor: "#eab308", tongue: "#ef4444" },
+      { color: "#0369a1", headColor: "#38bdf8", tongue: "#f43f5e" },
+      { color: "#6d28d9", headColor: "#c084fc", tongue: "#fb7185" },
+      { color: "#b45309", headColor: "#fbbf24", tongue: "#ef4444" }
+    ];
+
+    /* ========================================================================
+       B. REFERENCIAS DOM Y CONFIGURACIÓN DE LIENZO NÍTIDO (HiDPI)
+       ======================================================================== */
     var cv = document.getElementById("cv");
     var ctx = cv.getContext("2d");
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var dpr = 1;
 
-    function applyCanvasScale() {
+    function configureCrispCanvas() {
       dpr = Math.min(window.devicePixelRatio || 1, 3);
       cv.width = Math.round(LOGICAL_W * dpr);
       cv.height = Math.round(LOGICAL_H * dpr);
@@ -233,10 +373,10 @@ body {
       ctx.lineJoin = "round";
     }
 
-    applyCanvasScale();
+    configureCrispCanvas();
     window.addEventListener("resize", function () {
-      applyCanvasScale();
-      render();
+      configureCrispCanvas();
+      renderFrame();
     });
 
     var uiLvl = document.getElementById("ui-lvl");
@@ -251,353 +391,8 @@ body {
     var btnPause = document.getElementById("btn-pause");
     var btnSet = document.getElementById("btn-set");
     var btnLeft = document.getElementById("btn-left");
+    var btnRight = document.getElementById("btn-right");
     var btnSplit = document.getElementById("btn-split");
     var btnRestart = document.getElementById("btn-restart");
-    var btnRight = document.getElementById("btn-right");
-
-    var sndOn = true;
-    var actx = null;
-
-    function getActx() {
-      if (!sndOn) return null;
-      try {
-        var C = window.AudioContext || window.webkitAudioContext;
-        if (!C) return null;
-        if (!actx) actx = new C();
-        if (actx.state === "suspended" && actx.resume) actx.resume();
-        return actx;
-      } catch (e) { return null; }
-    }
-
-    function beep(f, d, type, vol, f2) {
-      var a = getActx();
-      if (!a) return;
-      try {
-        var t = a.currentTime;
-        var o = a.createOscillator();
-        var g = a.createGain();
-        o.type = type || "square";
-        o.frequency.setValueAtTime(f, t);
-        if (f2 && o.frequency.exponentialRampToValueAtTime) {
-          o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + d);
-        }
-        g.gain.setValueAtTime(vol || 0.06, t);
-        if (g.gain.exponentialRampToValueAtTime) {
-          g.gain.exponentialRampToValueAtTime(0.001, t + d);
-        }
-        o.connect(g); g.connect(a.destination);
-        o.start(t); o.stop(t + d + 0.02);
-      } catch (e) {}
-    }
-
-    function sfxEat() { beep(540, 0.08, "square", 0.06, 880); }
-    function sfxSplit() { beep(390, 0.1, "triangle", 0.07, 780); }
-    function sfxBomb() { beep(240, 0.12, "sawtooth", 0.07, 85); }
-    function sfxCrash() {
-      beep(210, 0.14, "sawtooth", 0.08, 110);
-      setTimeout(function () { beep(120, 0.2, "sawtooth", 0.08, 55); }, 110);
-    }
-
-    var DIRS = [
-      { x: 1, y: 0 },
-      { x: 0, y: 1 },
-      { x: -1, y: 0 },
-      { x: 0, y: -1 }
-    ];
-
-    var SPLIT_PALETTES = [
-      { color: "#15803d", headColor: "#eab308" },
-      { color: "#0369a1", headColor: "#38bdf8" },
-      { color: "#6d28d9", headColor: "#c084fc" },
-      { color: "#b45309", headColor: "#fbbf24" }
-    ];
-
-    var BASE_STEP_MS = 240;
-    var state = "play";
-    var level = 1;
-    var score = 0;
-    var levelGoal = 300;
-
-    var player = null;
-    var splitSnakes = [];
-    var invader = null;
-    var barriers = [];
-    var skulls = [];
-    var fruits = [];
-    var bombs = [];
-    var popups = [];
-
-    var stepTimer = 0;
-    var stepInterval = BASE_STEP_MS;
-    var lastTs = 0;
-
-    function wrapCoord(v, max) {
-      return ((v % max) + max) % max;
-    }
-
-    function inBounds(x, y) {
-      return x >= 0 && x < COLS && y >= 0 && y < ROWS;
-    }
-
-    function updateHud() {
-      uiLvl.innerHTML = "Nivel " + level + " /<br />100";
-      uiPts.innerHTML = score + " /<br />" + levelGoal;
-    }
-
-    function isCellBlocked(x, y) {
-      for (var w = 0; w < barriers.length; w++) {
-        if (y === barriers[w].y && x >= barriers[w].x && x < barriers[w].x + barriers[w].w) return true;
-      }
-      for (var k = 0; k < skulls.length; k++) {
-        if (skulls[k].x === x && skulls[k].y === y) return true;
-      }
-      if (player) {
-        for (var b = 0; b < player.body.length; b++) {
-          if (player.body[b].x === x && player.body[b].y === y) return true;
-        }
-      }
-      for (var s = 0; s < splitSnakes.length; s++) {
-        for (var sb = 0; sb < splitSnakes[s].body.length; sb++) {
-          if (splitSnakes[s].body[sb].x === x && splitSnakes[s].body[sb].y === y) return true;
-        }
-      }
-      if (invader) {
-        for (var ib = 0; ib < invader.body.length; ib++) {
-          if (invader.body[ib].x === x && invader.body[ib].y === y) return true;
-        }
-      }
-      return false;
-    }
-
-    function syncLevelObstacles() {
-      barriers = [];
-      skulls = [];
-      if (level < 3) return;
-
-      var extra = level - 3;
-      var barrierCount = Math.min(3, 1 + Math.floor(extra / 2));
-      var barrierDefs = [
-        { x: 2, y: 4, w: 3 },
-        { x: 10, y: 12, w: 3 },
-        { x: 6, y: 16, w: 3 }
-      ];
-      for (var i = 0; i < barrierCount; i++) {
-        barriers.push(barrierDefs[i]);
-      }
-
-      var skullCount = Math.min(6, 2 + extra);
-      var skullSpots = [
-        { x: 12, y: 6 },
-        { x: 4, y: 14 },
-        { x: 13, y: 16 },
-        { x: 2, y: 11 },
-        { x: 9, y: 3 },
-        { x: 7, y: 9 }
-      ];
-      for (var k = 0; k < skullCount; k++) {
-        var sp = skullSpots[k];
-        if (!isCellBlocked(sp.x, sp.y)) {
-          skulls.push({ x: sp.x, y: sp.y });
-        }
-      }
-    }
-
-    function initEntities() {
-      player = {
-        dirIdx: 0,
-        body: [
-          { x: 8, y: 10 },
-          { x: 7, y: 10 },
-          { x: 6, y: 10 },
-          { x: 5, y: 10 }
-        ],
-        color: "#15803d",
-        headColor: "#22c55e"
-      };
-      invader = {
-        label: "Invasora",
-        dirIdx: 0,
-        body: [
-          { x: 4, y: 6 },
-          { x: 3, y: 6 },
-          { x: 2, y: 6 },
-          { x: 1, y: 6 }
-        ],
-        color: "#7f1d1d",
-        headColor: "#f43f5e",
-        bombCd: 6
-      };
-      fruits = [
-        { x: 11, y: 10, color: "#f97316" },
-        { x: 4, y: 12, color: "#ef4444" },
-        { x: 12, y: 14, color: "#f97316" },
-        { x: 6, y: 4, color: "#ef4444" }
-      ];
-    }
-
-    function spawnFruit(preferredColor) {
-      var cols = ["#f97316", "#ef4444"];
-      for (var t = 0; t < 80; t++) {
-        var fx = Math.floor(Math.random() * COLS);
-        var fy = Math.floor(Math.random() * ROWS);
-        var busy = isCellBlocked(fx, fy);
-        for (var i = 0; i < fruits.length; i++) {
-          if (fruits[i].x === fx && fruits[i].y === fy) busy = true;
-        }
-        if (!busy) {
-          fruits.push({
-            x: fx,
-            y: fy,
-            color: preferredColor || cols[fruits.length % cols.length]
-          });
-          return;
-        }
-      }
-    }
-
-    function addPopup(gx, gy, txt) {
-      popups.push({ x: gx, y: gy, text: txt, life: 700 });
-    }
-
-    function crashGame(reason) {
-      state = "over";
-      sfxCrash();
-      alertTitle.textContent = "¡CHOCASTE!";
-      alertSub.textContent = reason + " Toca Reiniciar para jugar de nuevo";
-      alertBtn.textContent = "Reiniciar";
-      alertBox.style.display = "block";
-    }
-
-    function startNewGame() {
-      getActx();
-      settingsBox.style.display = "none";
-      alertBox.style.display = "none";
-      state = "play";
-      level = 1;
-      score = 0;
-      levelGoal = 300;
-      stepTimer = 0;
-      stepInterval = BASE_STEP_MS;
-      splitSnakes = [];
-      bombs = [];
-      popups = [];
-      btnPause.textContent = "Pausa";
-      syncLevelObstacles();
-      initEntities();
-      updateHud();
-      render();
-    }
-
-    function togglePause() {
-      if (state === "play") {
-        state = "pause";
-        btnPause.textContent = "Seguir";
-        alertTitle.textContent = "PAUSA";
-        alertSub.textContent = "Juego pausado. Toca Continuar para seguir.";
-        alertBtn.textContent = "Continuar";
-        alertBox.style.display = "block";
-      } else if (state === "pause") {
-        state = "play";
-        btnPause.textContent = "Pausa";
-        alertBox.style.display = "none";
-      }
-    }
-
-    function splitAtWill() {
-      getActx();
-      if (state !== "play" || !player || player.body.length < 3 || splitSnakes.length >= 6) return;
-      var takeCount = Math.max(1, Math.floor(player.body.length / 2));
-      var detached = player.body.splice(player.body.length - takeCount, takeCount);
-      if (detached.length === 0) return;
-
-      var pal = SPLIT_PALETTES[splitSnakes.length % SPLIT_PALETTES.length];
-      var sDir = DIRS[(player.dirIdx + 1) % 4];
-      splitSnakes.push({
-        dir: sDir,
-        body: detached,
-        color: pal.color,
-        headColor: pal.headColor
-      });
-      addPopup(detached[0].x, detached[0].y, "DIVIDIDA");
-      sfxSplit();
-      render();
-    }
-
-    function awardPoint(gx, gy) {
-      score += 10;
-      addPopup(gx, gy, "+10");
-      sfxEat();
-
-      while (score >= levelGoal && level < 100) {
-        level++;
-        levelGoal += 300;
-        stepInterval = Math.max(145, BASE_STEP_MS - (level - 1) * 6);
-        syncLevelObstacles();
-      }
-      updateHud();
-    }
-
-    function stepPlayer() {
-      if (!player) return;
-      var d = DIRS[player.dirIdx];
-      var head = player.body[0];
-      var nx = head.x + d.x;
-      var ny = head.y + d.y;
-
-      if (!inBounds(nx, ny)) {
-        crashGame("Tocaste el margen del tablero.");
-        return;
-      }
-
-      for (var w = 0; w < barriers.length; w++) {
-        if (ny === barriers[w].y && nx >= barriers[w].x && nx < barriers[w].x + barriers[w].w) {
-          crashGame("Chocaste contra una barrera.");
-          return;
-        }
-      }
-      for (var k = 0; k < skulls.length; k++) {
-        if (skulls[k].x === nx && skulls[k].y === ny) {
-          crashGame("Chocaste contra una calavera.");
-          return;
-        }
-      }
-      for (var b = 0; b < player.body.length; b++) {
-        if (player.body[b].x === nx && player.body[b].y === ny) {
-          crashGame("Chocaste con tu propia cola.");
-          return;
-        }
-      }
-      if (invader) {
-        for (var ib = 0; ib < invader.body.length; ib++) {
-          if (invader.body[ib].x === nx && invader.body[ib].y === ny) {
-            crashGame("Te chocó la serpiente invasora.");
-            return;
-          }
-        }
-      }
-
-      player.body.unshift({ x: nx, y: ny });
-      var ateIdx = -1;
-      for (var f = 0; f < fruits.length; f++) {
-        if (fruits[f].x === nx && fruits[f].y === ny) {
-          ateIdx = f;
-          break;
-        }
-      }
-      if (ateIdx >= 0) {
-        var oldCol = fruits[ateIdx].color;
-        fruits.splice(ateIdx, 1);
-        player.body.push({
-          x: player.body[player.body.length - 1].x,
-          y: player.body[player.body.length - 1].y
-        });
-        awardPoint(nx, ny);
-        spawnFruit(oldCol);
-      } else {
-        player.body.pop();
-      }
-    }
-
-    function stepSplitSnakes() {
-      var nextList = [];
-      for (var i = 0;
+    var joyPad = document.getElementById("joystick-pad");
+    var joyKnob = document.getElementBy
