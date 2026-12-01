@@ -42,9 +42,11 @@ body {
   color: #0f172a;
   border: 2px solid #2563eb;
   border-radius: 16px;
-  padding: 6px 11px;
+  padding: 5px 11px;
   font-size: 12px;
   font-weight: bold;
+  line-height: 1.15;
+  text-align: center;
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
 }
@@ -53,7 +55,7 @@ body {
   color: #0f172a;
   border: 2px solid #94a3b8;
   border-radius: 14px;
-  padding: 7px 12px;
+  padding: 8px 13px;
   font-size: 12px;
   font-weight: bold;
   cursor: pointer;
@@ -116,7 +118,7 @@ body {
 #settings-box {
   display: none;
   position: absolute;
-  top: 72px;
+  top: 86px;
   left: 24px;
   right: 24px;
   background-color: #ffffff;
@@ -174,8 +176,8 @@ body {
 </head>
 <body>
   <div class="top-bar">
-    <div class="stat-pill" id="ui-lvl">Nivel 1 / 100</div>
-    <div class="stat-pill" id="ui-pts">0 / 300</div>
+    <div class="stat-pill" id="ui-lvl">Nivel 1 /<br />100</div>
+    <div class="stat-pill" id="ui-pts">0 /<br />300</div>
     <button type="button" class="act-pill" id="btn-pause">Pausa</button>
     <button type="button" class="act-pill" id="btn-set">Ajustes</button>
   </div>
@@ -184,7 +186,7 @@ body {
     <canvas id="cv" width="350" height="440"></canvas>
 
     <div id="alert-box">
-      <div id="alert-title">CHOCASTE</div>
+      <div id="alert-title">¡CHOCASTE!</div>
       <div id="alert-sub">Toca Reiniciar para jugar de nuevo</div>
       <button type="button" id="alert-btn">Iniciar</button>
     </div>
@@ -197,9 +199,9 @@ body {
   </div>
 
   <div class="bottom-pad">
-    <button type="button" class="pad-btn" id="btn-left">Izq</button>
-    <button type="button" class="pad-btn restart-btn" id="btn-restart">Reiniciar</button>
-    <button type="button" class="pad-btn" id="btn-right">Der</button>
+    <button type="button" class="pad-btn" id="btn-left">◀ Izq</button>
+    <button type="button" class="pad-btn restart-btn" id="btn-restart">↻ Reiniciar</button>
+    <button type="button" class="pad-btn" id="btn-right">Der ▶</button>
   </div>
 
   <script>
@@ -286,9 +288,11 @@ body {
     var player = null;
     var splitSnakes = [];
     var intruders = [];
-    var hazards = [];
+    var barriers = [];
+    var skulls = [];
     var orbs = [];
     var shots = [];
+    var popups = [];
 
     var stepTimer = 0;
     var stepInterval = 155;
@@ -300,21 +304,28 @@ body {
     }
 
     function updateHud() {
-      uiLvl.textContent = "Nivel " + level + " / 100";
-      uiPts.textContent = score + " / " + levelGoal;
+      uiLvl.innerHTML = "Nivel " + level + " /<br />100";
+      uiPts.innerHTML = score + " /<br />" + levelGoal;
     }
 
-    function initHazards() {
-      hazards = [
-        { x: 4, y: 12 },
-        { x: 10, y: 15 }
+    function initBarriers() {
+      barriers = [
+        { x: 2, y: 3, w: 3 },
+        { x: 10, y: 11, w: 3 }
+      ];
+    }
+
+    function initSkulls() {
+      skulls = [
+        { x: 7, y: 5 },
+        { x: 12, y: 8 }
       ];
     }
 
     function initPlayer() {
       player = {
         dirIdx: 0,
-        body: [{ x: 9, y: 5 }, { x: 8, y: 5 }],
+        body: [{ x: 8, y: 11 }, { x: 7, y: 11 }],
         color: "#15803d",
         headColor: "#22c55e"
       };
@@ -326,26 +337,20 @@ body {
           id: 1,
           label: "Nv.1",
           dir: { x: 1, y: 0 },
-          body: [{ x: 3, y: 10 }, { x: 4, y: 10 }, { x: 4, y: 11 }, { x: 4, y: 12 }],
+          body: [{ x: 4, y: 9 }, { x: 3, y: 9 }, { x: 2, y: 9 }, { x: 1, y: 9 }],
           color: "#14532d",
           headColor: "#f43f5e",
           cd: 6
-        },
-        {
-          id: 2,
-          label: "Nv.2",
-          dir: { x: -1, y: 0 },
-          body: [{ x: 12, y: 14 }, { x: 13, y: 14 }, { x: 14, y: 14 }],
-          color: "#7c2d12",
-          headColor: "#fb7185",
-          cd: 11
         }
       ];
     }
 
     function isCellBlocked(x, y) {
-      for (var k = 0; k < hazards.length; k++) {
-        if (hazards[k].x === x && hazards[k].y === y) return true;
+      for (var w = 0; w < barriers.length; w++) {
+        if (y === barriers[w].y && x >= barriers[w].x && x < barriers[w].x + barriers[w].w) return true;
+      }
+      for (var k = 0; k < skulls.length; k++) {
+        if (skulls[k].x === x && skulls[k].y === y) return true;
       }
       if (player) {
         for (var b = 0; b < player.body.length; b++) {
@@ -366,7 +371,7 @@ body {
     }
 
     function spawnOrb(preferredColor) {
-      var cols = ["#ef4444", "#f97316"];
+      var cols = ["#f97316", "#ef4444"];
       for (var t = 0; t < 80; t++) {
         var ox = Math.floor(Math.random() * COLS);
         var oy = Math.floor(Math.random() * ROWS);
@@ -387,18 +392,22 @@ body {
 
     function initOrbs() {
       orbs = [
-        { x: 8, y: 5, color: "#ef4444" },
-        { x: 3, y: 8, color: "#ef4444" },
-        { x: 4, y: 10, color: "#f97316" },
-        { x: 5, y: 10, color: "#ef4444" },
-        { x: 7, y: 10, color: "#ef4444" }
+        { x: 2, y: 5, color: "#f97316" },
+        { x: 3, y: 6, color: "#ef4444" },
+        { x: 5, y: 7, color: "#f97316" },
+        { x: 10, y: 6, color: "#ef4444" },
+        { x: 2, y: 13, color: "#f97316" }
       ];
+    }
+
+    function addPopup(gx, gy, txt) {
+      popups.push({ x: gx, y: gy, text: txt, life: 700 });
     }
 
     function crashGame(reason) {
       state = "over";
       sfxCrash();
-      alertTitle.textContent = "CHOCASTE";
+      alertTitle.textContent = "¡CHOCASTE!";
       alertSub.textContent = reason + " Toca Reiniciar para jugar de nuevo";
       alertBtn.textContent = "Reiniciar";
       alertBox.style.display = "block";
@@ -416,17 +425,12 @@ body {
       stepTimer = 0;
       shotTimer = 0;
       stepInterval = 155;
-      splitSnakes = [
-        {
-          dir: { x: -1, y: 0 },
-          body: [{ x: 11, y: 7 }, { x: 12, y: 7 }, { x: 13, y: 7 }],
-          color: "#14532d",
-          headColor: "#eab308"
-        }
-      ];
+      splitSnakes = [];
       shots = [];
+      popups = [];
       btnPause.textContent = "Pausa";
-      initHazards();
+      initBarriers();
+      initSkulls();
       initPlayer();
       initIntruders();
       initOrbs();
@@ -449,19 +453,20 @@ body {
       }
     }
 
-    function addScoreAndSplit() {
+    function addScoreAndSplit(gx, gy) {
       score += 10;
       eatenCount++;
+      addPopup(gx, gy, "+10");
       sfxEat();
 
-      if (eatenCount % 3 === 0 && splitSnakes.length < 3) {
+      if (eatenCount % 3 === 0 && splitSnakes.length < 2) {
         var sDir = DIRS[(player.dirIdx + 1) % 4];
         var sx = wrapCoord(Math.floor(Math.random() * COLS), COLS);
         var sy = wrapCoord(Math.floor(Math.random() * ROWS), ROWS);
         splitSnakes.push({
           dir: sDir,
           body: [{ x: sx, y: sy }, { x: wrapCoord(sx - sDir.x, COLS), y: wrapCoord(sy - sDir.y, ROWS) }],
-          color: "#14532d",
+          color: "#15803d",
           headColor: "#eab308"
         });
         sfxSplit();
@@ -471,12 +476,12 @@ body {
         level++;
         levelGoal += 300;
         stepInterval = Math.max(95, stepInterval - 10);
-        if (hazards.length < 5) {
+        if (skulls.length < 4) {
           for (var t = 0; t < 40; t++) {
-            var hx = Math.floor(Math.random() * COLS);
-            var hy = Math.floor(Math.random() * ROWS);
-            if (!isCellBlocked(hx, hy)) {
-              hazards.push({ x: hx, y: hy });
+            var kx = Math.floor(Math.random() * COLS);
+            var ky = Math.floor(Math.random() * ROWS);
+            if (!isCellBlocked(kx, ky)) {
+              skulls.push({ x: kx, y: ky });
               break;
             }
           }
@@ -492,9 +497,15 @@ body {
       var nx = wrapCoord(head.x + d.x, COLS);
       var ny = wrapCoord(head.y + d.y, ROWS);
 
-      for (var k = 0; k < hazards.length; k++) {
-        if (hazards[k].x === nx && hazards[k].y === ny) {
-          crashGame("Chocaste contra un obstaculo.");
+      for (var w = 0; w < barriers.length; w++) {
+        if (ny === barriers[w].y && nx >= barriers[w].x && nx < barriers[w].x + barriers[w].w) {
+          crashGame("Chocaste contra una barrera.");
+          return;
+        }
+      }
+      for (var k = 0; k < skulls.length; k++) {
+        if (skulls[k].x === nx && skulls[k].y === ny) {
+          crashGame("Chocaste contra una calavera.");
           return;
         }
       }
@@ -524,11 +535,13 @@ body {
       if (ateIdx >= 0) {
         var oldCol = orbs[ateIdx].color;
         orbs.splice(ateIdx, 1);
-        player.body.push({
-          x: player.body[player.body.length - 1].x,
-          y: player.body[player.body.length - 1].y
-        });
-        addScoreAndSplit();
+        if (player.body.length < 6) {
+          player.body.push({
+            x: player.body[player.body.length - 1].x,
+            y: player.body[player.body.length - 1].y
+          });
+        }
+        addScoreAndSplit(nx, ny);
         spawnOrb(oldCol);
       } else {
         player.body.pop();
@@ -568,8 +581,10 @@ body {
         if (hitOrb >= 0) {
           var cOrb = orbs[hitOrb].color;
           orbs.splice(hitOrb, 1);
-          sp.body.push({ x: sp.body[sp.body.length - 1].x, y: sp.body[sp.body.length - 1].y });
-          addScoreAndSplit();
+          if (sp.body.length < 4) {
+            sp.body.push({ x: sp.body[sp.body.length - 1].x, y: sp.body[sp.body.length - 1].y });
+          }
+          addScoreAndSplit(pick.x, pick.y);
           spawnOrb(cOrb);
         } else {
           sp.body.pop();
@@ -587,9 +602,9 @@ body {
         for (var d = 0; d < DIRS.length; d++) {
           var cand = DIRS[d];
           if (cand.x === -intr.dir.x && cand.y === -intr.dir.y) continue;
-          var tx = wrapCoord(h.x + cand.x, COLS);
-          var ty = wrapCoord(h.y + cand.y, ROWS);
-          if (!isCellBlocked(tx, ty)) {
+          var tx = h.x + cand.x;
+          var ty = h.y + cand.y;
+          if (tx >= 0 && tx < COLS && ty >= 0 && ty < ROWS && !isCellBlocked(tx, ty)) {
             opts.push(cand);
           }
         }
@@ -613,7 +628,7 @@ body {
         intr.cd--;
         if (intr.cd <= 0) {
           intr.cd = Math.max(7, 13 - level);
-          var pHead = player ? player.body[0] : { x: 8, y: 6 };
+          var pHead = player ? player.body[0] : { x: 8, y: 11 };
           var dx = pHead.x - nx;
           var dy = pHead.y - ny;
           var vx = 0, vy = 0;
@@ -658,24 +673,44 @@ body {
       }
     }
 
-    function drawHazards() {
-      for (var i = 0; i < hazards.length; i++) {
-        var cx = OX + hazards[i].x * S + S / 2;
-        var cy = OY + hazards[i].y * S + S / 2;
+    function drawBarriers() {
+      for (var i = 0; i < barriers.length; i++) {
+        var b = barriers[i];
+        var x = OX + b.x * S + 2;
+        var y = OY + b.y * S + 4;
+        var w = b.w * S - 4;
+        var h = S - 8;
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    }
+
+    function drawSkulls() {
+      for (var i = 0; i < skulls.length; i++) {
+        var cx = OX + skulls[i].x * S + S / 2;
+        var cy = OY + skulls[i].y * S + S / 2;
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.arc(cx, cy, S * 0.42, 0, Math.PI * 2);
+        ctx.arc(cx, cy, S * 0.43, 0, Math.PI * 2);
         ctx.stroke();
 
-        ctx.strokeStyle = "#ef4444";
-        ctx.lineWidth = 2.2;
+        ctx.fillStyle = "#475569";
         ctx.beginPath();
-        ctx.moveTo(cx - 4.5, cy - 4.5);
-        ctx.lineTo(cx + 4.5, cy + 4.5);
-        ctx.moveTo(cx + 4.5, cy - 4.5);
-        ctx.lineTo(cx - 4.5, cy + 4.5);
-        ctx.stroke();
+        ctx.arc(cx, cy - 2, S * 0.23, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(cx - 3.5, cy + 1, 7, 4);
+
+        ctx.fillStyle = "#f8fbff";
+        ctx.beginPath();
+        ctx.arc(cx - 2.2, cy - 2.2, 1.5, 0, Math.PI * 2);
+        ctx.arc(cx + 2.2, cy - 2.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
 
@@ -699,7 +734,7 @@ body {
         var seg = s.body[b];
         var cx = OX + seg.x * S + S / 2;
         var cy = OY + seg.y * S + S / 2;
-        var rad = b === 0 ? S * 0.45 : Math.max(5, S * (0.37 - b * 0.015));
+        var rad = b === 0 ? S * 0.45 : Math.max(5.5, S * (0.37 - b * 0.015));
         ctx.fillStyle = b === 0 ? s.headColor : s.color;
         ctx.beginPath();
         ctx.arc(cx, cy, rad, 0, Math.PI * 2);
@@ -745,82 +780,24 @@ body {
       }
     }
 
+    function drawPopups() {
+      for (var i = 0; i < popups.length; i++) {
+        var p = popups[i];
+        var px = OX + p.x * S + S / 2;
+        var py = OY + p.y * S - (700 - p.life) * 0.025;
+        ctx.fillStyle = "#0284c7";
+        ctx.font = "bold 13px Arial";
+        ctx.fillText(p.text, px - 10, py);
+      }
+    }
+
     function render() {
       ctx.clearRect(0, 0, cv.width, cv.height);
       drawGrid();
-      drawHazards();
+      drawBarriers();
+      drawSkulls();
       drawOrbs();
       for (var sp = 0; sp < splitSnakes.length; sp++) {
         drawSnakeWithChevron(splitSnakes[sp], splitSnakes[sp].dir, null);
       }
-      if (player) {
-        drawSnakeWithChevron(player, DIRS[player.dirIdx], null);
-      }
-      for (var j = 0; j < intruders.length; j++) {
-        drawSnakeWithChevron(intruders[j], intruders[j].dir, intruders[j].label);
-      }
-      drawShots();
-    }
-
-    function turn(delta) {
-      getActx();
-      if (state !== "play" || !player) return;
-      player.dirIdx = (player.dirIdx + delta + 4) % 4;
-    }
-
-    btnLeft.addEventListener("click", function () { turn(-1); });
-    btnRight.addEventListener("click", function () { turn(1); });
-    btnRestart.addEventListener("click", startGame);
-    alertBtn.addEventListener("click", function () {
-      if (state === "pause") togglePause();
-      else startGame();
-    });
-    btnPause.addEventListener("click", togglePause);
-    btnSet.addEventListener("click", function () {
-      settingsBox.style.display = settingsBox.style.display === "block" ? "none" : "block";
-    });
-    optClose.addEventListener("click", function () {
-      settingsBox.style.display = "none";
-    });
-    optSnd.addEventListener("click", function () {
-      sndOn = !sndOn;
-      optSnd.textContent = "Sonido: " + (sndOn ? "Activado" : "Desactivado");
-      if (sndOn) { getActx(); sfxEat(); }
-    });
-
-    initHazards();
-    initPlayer();
-    initIntruders();
-    initOrbs();
-    updateHud();
-    render();
-
-    function loop(ts) {
-      if (!lastTs) lastTs = ts;
-      var dt = Math.min(80, ts - lastTs);
-      lastTs = ts;
-
-      if (state === "play") {
-        stepTimer += dt;
-        shotTimer += dt;
-        while (stepTimer >= stepInterval && state === "play") {
-          stepTimer -= stepInterval;
-          stepPlayer();
-          if (state === "play") stepSplitSnakes();
-          if (state === "play") stepIntruders();
-        }
-        if (shotTimer >= stepInterval * 1.4 && state === "play") {
-          shotTimer = 0;
-          stepShots();
-        }
-      }
-
-      render();
-      requestAnimationFrame(loop);
-    }
-
-    requestAnimationFrame(loop);
-  })();
-  </script>
-</body>
-</html>
+      if (
