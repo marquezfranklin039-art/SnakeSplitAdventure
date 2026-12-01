@@ -50,4 +50,897 @@ body {
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.12);
 }
-.act-pill
+.act-pill {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 2px solid #94a3b8;
+  border-radius: 14px;
+  padding: 8px 13px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+.act-pill:active {
+  background-color: #e2e8f0;
+}
+#board-wrap {
+  position: relative;
+  width: 350px;
+  height: 440px;
+  background-color: #f8fbff;
+  border: 3px solid #2563eb;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(30, 64, 175, 0.16);
+}
+#cv {
+  display: block;
+  width: 350px;
+  height: 440px;
+}
+#alert-box {
+  display: none;
+  position: absolute;
+  top: 132px;
+  left: 22px;
+  right: 22px;
+  background-color: #ffffff;
+  border: 2.5px solid #2563eb;
+  border-radius: 14px;
+  padding: 10px 12px;
+  text-align: center;
+  z-index: 10;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.2);
+}
+#alert-title {
+  font-size: 17px;
+  font-weight: 900;
+  color: #1d4ed8;
+}
+#alert-sub {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #334155;
+}
+#alert-btn {
+  margin-top: 8px;
+  background-color: #0284c7;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#settings-box {
+  display: none;
+  position: absolute;
+  top: 90px;
+  left: 26px;
+  right: 26px;
+  background-color: #ffffff;
+  border: 2.5px solid #2563eb;
+  border-radius: 14px;
+  padding: 12px;
+  text-align: center;
+  z-index: 15;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.22);
+}
+.set-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #1e3a8a;
+  margin-bottom: 8px;
+}
+.set-btn {
+  background-color: #eff6ff;
+  color: #0f172a;
+  border: 2px solid #2563eb;
+  border-radius: 9px;
+  padding: 6px 12px;
+  margin: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.bottom-pad {
+  width: 100%;
+  max-width: 390px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr 1fr;
+  gap: 6px;
+}
+.pad-btn {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 2px solid #94a3b8;
+  border-radius: 12px;
+  padding: 11px 4px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+.pad-btn:active {
+  background-color: #e2e8f0;
+}
+.pad-btn.split-btn {
+  background-color: #16a34a;
+  color: #ffffff;
+  border: 2px solid #15803d;
+}
+.pad-btn.restart-btn {
+  background-color: #0284c7;
+  color: #ffffff;
+  border: 2px solid #0369a1;
+}
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="stat-pill" id="ui-lvl">Nivel 1 /<br />100</div>
+    <div class="stat-pill" id="ui-pts">0 /<br />300</div>
+    <button type="button" class="act-pill" id="btn-pause">Pausa</button>
+    <button type="button" class="act-pill" id="btn-set">Ajustes</button>
+  </div>
+
+  <div id="board-wrap">
+    <canvas id="cv" width="350" height="440"></canvas>
+
+    <div id="alert-box">
+      <div id="alert-title">¡CHOCASTE!</div>
+      <div id="alert-sub">Toca Reiniciar para jugar de nuevo</div>
+      <button type="button" id="alert-btn">Reiniciar</button>
+    </div>
+
+    <div id="settings-box">
+      <div class="set-title">Ajustes</div>
+      <button type="button" class="set-btn" id="opt-snd">Sonido: Activado</button>
+      <button type="button" class="set-btn" id="opt-close">Cerrar</button>
+    </div>
+  </div>
+
+  <div class="bottom-pad">
+    <button type="button" class="pad-btn" id="btn-left">◀ Izq</button>
+    <button type="button" class="pad-btn split-btn" id="btn-split">Dividir</button>
+    <button type="button" class="pad-btn restart-btn" id="btn-restart">↻ Reiniciar</button>
+    <button type="button" class="pad-btn" id="btn-right">Der ▶</button>
+  </div>
+
+  <script>
+  (function () {
+    var LOGICAL_W = 350;
+    var LOGICAL_H = 440;
+    var COLS = 16;
+    var ROWS = 20;
+    var S = 20;
+    var OX = 15;
+    var OY = 20;
+
+    var cv = document.getElementById("cv");
+    var ctx = cv.getContext("2d");
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+
+    function applyCanvasScale() {
+      dpr = Math.min(window.devicePixelRatio || 1, 3);
+      cv.width = Math.round(LOGICAL_W * dpr);
+      cv.height = Math.round(LOGICAL_H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+    }
+
+    applyCanvasScale();
+    window.addEventListener("resize", function () {
+      applyCanvasScale();
+      render();
+    });
+
+    var uiLvl = document.getElementById("ui-lvl");
+    var uiPts = document.getElementById("ui-pts");
+    var alertBox = document.getElementById("alert-box");
+    var alertTitle = document.getElementById("alert-title");
+    var alertSub = document.getElementById("alert-sub");
+    var alertBtn = document.getElementById("alert-btn");
+    var settingsBox = document.getElementById("settings-box");
+    var optSnd = document.getElementById("opt-snd");
+    var optClose = document.getElementById("opt-close");
+    var btnPause = document.getElementById("btn-pause");
+    var btnSet = document.getElementById("btn-set");
+    var btnLeft = document.getElementById("btn-left");
+    var btnSplit = document.getElementById("btn-split");
+    var btnRestart = document.getElementById("btn-restart");
+    var btnRight = document.getElementById("btn-right");
+
+    var sndOn = true;
+    var actx = null;
+
+    function getActx() {
+      if (!sndOn) return null;
+      try {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        if (!actx) actx = new C();
+        if (actx.state === "suspended" && actx.resume) actx.resume();
+        return actx;
+      } catch (e) { return null; }
+    }
+
+    function beep(f, d, type, vol, f2) {
+      var a = getActx();
+      if (!a) return;
+      try {
+        var t = a.currentTime;
+        var o = a.createOscillator();
+        var g = a.createGain();
+        o.type = type || "square";
+        o.frequency.setValueAtTime(f, t);
+        if (f2 && o.frequency.exponentialRampToValueAtTime) {
+          o.frequency.exponentialRampToValueAtTime(Math.max(25, f2), t + d);
+        }
+        g.gain.setValueAtTime(vol || 0.06, t);
+        if (g.gain.exponentialRampToValueAtTime) {
+          g.gain.exponentialRampToValueAtTime(0.001, t + d);
+        }
+        o.connect(g); g.connect(a.destination);
+        o.start(t); o.stop(t + d + 0.02);
+      } catch (e) {}
+    }
+
+    function sfxEat() { beep(540, 0.08, "square", 0.06, 880); }
+    function sfxSplit() { beep(390, 0.1, "triangle", 0.07, 780); }
+    function sfxBomb() { beep(240, 0.12, "sawtooth", 0.07, 85); }
+    function sfxCrash() {
+      beep(210, 0.14, "sawtooth", 0.08, 110);
+      setTimeout(function () { beep(120, 0.2, "sawtooth", 0.08, 55); }, 110);
+    }
+
+    var DIRS = [
+      { x: 1, y: 0 },
+      { x: 0, y: 1 },
+      { x: -1, y: 0 },
+      { x: 0, y: -1 }
+    ];
+
+    var SPLIT_PALETTES = [
+      { color: "#15803d", headColor: "#eab308" },
+      { color: "#0369a1", headColor: "#38bdf8" },
+      { color: "#6d28d9", headColor: "#c084fc" },
+      { color: "#b45309", headColor: "#fbbf24" }
+    ];
+
+    var state = "play";
+    var level = 1;
+    var score = 0;
+    var levelGoal = 300;
+
+    var player = null;
+    var splitSnakes = [];
+    var invader = null;
+    var barriers = [];
+    var skulls = [];
+    var fruits = [];
+    var bombs = [];
+    var popups = [];
+
+    var stepTimer = 0;
+    var stepInterval = 160;
+    var lastTs = 0;
+
+    function wrapCoord(v, max) {
+      return ((v % max) + max) % max;
+    }
+
+    function updateHud() {
+      uiLvl.innerHTML = "Nivel " + level + " /<br />100";
+      uiPts.innerHTML = score + " /<br />" + levelGoal;
+    }
+
+    function isCellBlocked(x, y) {
+      for (var w = 0; w < barriers.length; w++) {
+        if (y === barriers[w].y && x >= barriers[w].x && x < barriers[w].x + barriers[w].w) return true;
+      }
+      for (var k = 0; k < skulls.length; k++) {
+        if (skulls[k].x === x && skulls[k].y === y) return true;
+      }
+      if (player) {
+        for (var b = 0; b < player.body.length; b++) {
+          if (player.body[b].x === x && player.body[b].y === y) return true;
+        }
+      }
+      for (var s = 0; s < splitSnakes.length; s++) {
+        for (var sb = 0; sb < splitSnakes[s].body.length; sb++) {
+          if (splitSnakes[s].body[sb].x === x && splitSnakes[s].body[sb].y === y) return true;
+        }
+      }
+      if (invader) {
+        for (var ib = 0; ib < invader.body.length; ib++) {
+          if (invader.body[ib].x === x && invader.body[ib].y === y) return true;
+        }
+      }
+      return false;
+    }
+
+    function syncLevelObstacles() {
+      barriers = [];
+      skulls = [];
+      if (level < 3) return;
+
+      var extra = level - 3;
+      var barrierCount = Math.min(3, 1 + Math.floor(extra / 2));
+      var barrierDefs = [
+        { x: 2, y: 4, w: 3 },
+        { x: 10, y: 12, w: 3 },
+        { x: 6, y: 16, w: 3 }
+      ];
+      for (var i = 0; i < barrierCount; i++) {
+        barriers.push(barrierDefs[i]);
+      }
+
+      var skullCount = Math.min(6, 2 + extra);
+      var skullSpots = [
+        { x: 12, y: 6 },
+        { x: 4, y: 14 },
+        { x: 13, y: 16 },
+        { x: 2, y: 11 },
+        { x: 9, y: 3 },
+        { x: 7, y: 9 }
+      ];
+      for (var k = 0; k < skullCount; k++) {
+        var sp = skullSpots[k];
+        if (!isCellBlocked(sp.x, sp.y)) {
+          skulls.push({ x: sp.x, y: sp.y });
+        }
+      }
+    }
+
+    function initEntities() {
+      player = {
+        dirIdx: 0,
+        body: [
+          { x: 8, y: 10 },
+          { x: 7, y: 10 },
+          { x: 6, y: 10 },
+          { x: 5, y: 10 }
+        ],
+        color: "#15803d",
+        headColor: "#22c55e"
+      };
+      invader = {
+        label: "Invasora",
+        dirIdx: 0,
+        body: [
+          { x: 4, y: 6 },
+          { x: 3, y: 6 },
+          { x: 2, y: 6 },
+          { x: 1, y: 6 }
+        ],
+        color: "#7f1d1d",
+        headColor: "#f43f5e",
+        bombCd: 5
+      };
+      fruits = [
+        { x: 11, y: 10, color: "#f97316" },
+        { x: 4, y: 12, color: "#ef4444" },
+        { x: 12, y: 14, color: "#f97316" },
+        { x: 6, y: 4, color: "#ef4444" }
+      ];
+    }
+
+    function spawnFruit(preferredColor) {
+      var cols = ["#f97316", "#ef4444"];
+      for (var t = 0; t < 80; t++) {
+        var fx = Math.floor(Math.random() * COLS);
+        var fy = Math.floor(Math.random() * ROWS);
+        var busy = isCellBlocked(fx, fy);
+        for (var i = 0; i < fruits.length; i++) {
+          if (fruits[i].x === fx && fruits[i].y === fy) busy = true;
+        }
+        if (!busy) {
+          fruits.push({
+            x: fx,
+            y: fy,
+            color: preferredColor || cols[fruits.length % cols.length]
+          });
+          return;
+        }
+      }
+    }
+
+    function addPopup(gx, gy, txt) {
+      popups.push({ x: gx, y: gy, text: txt, life: 700 });
+    }
+
+    function crashGame(reason) {
+      state = "over";
+      sfxCrash();
+      alertTitle.textContent = "¡CHOCASTE!";
+      alertSub.textContent = reason + " Toca Reiniciar para jugar de nuevo";
+      alertBtn.textContent = "Reiniciar";
+      alertBox.style.display = "block";
+    }
+
+    function startNewGame() {
+      getActx();
+      settingsBox.style.display = "none";
+      alertBox.style.display = "none";
+      state = "play";
+      level = 1;
+      score = 0;
+      levelGoal = 300;
+      stepTimer = 0;
+      stepInterval = 160;
+      splitSnakes = [];
+      bombs = [];
+      popups = [];
+      btnPause.textContent = "Pausa";
+      syncLevelObstacles();
+      initEntities();
+      updateHud();
+      render();
+    }
+
+    function togglePause() {
+      if (state === "play") {
+        state = "pause";
+        btnPause.textContent = "Seguir";
+        alertTitle.textContent = "PAUSA";
+        alertSub.textContent = "Juego pausado. Toca Continuar para seguir.";
+        alertBtn.textContent = "Continuar";
+        alertBox.style.display = "block";
+      } else if (state === "pause") {
+        state = "play";
+        btnPause.textContent = "Pausa";
+        alertBox.style.display = "none";
+      }
+    }
+
+    function splitAtWill() {
+      getActx();
+      if (state !== "play" || !player || player.body.length < 3 || splitSnakes.length >= 6) return;
+      var takeCount = Math.max(1, Math.floor(player.body.length / 2));
+      var detached = player.body.splice(player.body.length - takeCount, takeCount);
+      if (detached.length === 0) return;
+
+      var pal = SPLIT_PALETTES[splitSnakes.length % SPLIT_PALETTES.length];
+      var sDir = DIRS[(player.dirIdx + 1) % 4];
+      splitSnakes.push({
+        dir: sDir,
+        body: detached,
+        color: pal.color,
+        headColor: pal.headColor
+      });
+      addPopup(detached[0].x, detached[0].y, "DIVIDIDA");
+      sfxSplit();
+      render();
+    }
+
+    function awardPoint(gx, gy) {
+      score += 10;
+      addPopup(gx, gy, "+10");
+      sfxEat();
+
+      while (score >= levelGoal && level < 100) {
+        level++;
+        levelGoal += 300;
+        stepInterval = Math.max(92, stepInterval - 8);
+        syncLevelObstacles();
+      }
+      updateHud();
+    }
+
+    function stepPlayer() {
+      if (!player) return;
+      var d = DIRS[player.dirIdx];
+      var head = player.body[0];
+      var nx = wrapCoord(head.x + d.x, COLS);
+      var ny = wrapCoord(head.y + d.y, ROWS);
+
+      for (var w = 0; w < barriers.length; w++) {
+        if (ny === barriers[w].y && nx >= barriers[w].x && nx < barriers[w].x + barriers[w].w) {
+          crashGame("Chocaste contra una barrera.");
+          return;
+        }
+      }
+      for (var k = 0; k < skulls.length; k++) {
+        if (skulls[k].x === nx && skulls[k].y === ny) {
+          crashGame("Chocaste contra una calavera.");
+          return;
+        }
+      }
+      for (var b = 0; b < player.body.length; b++) {
+        if (player.body[b].x === nx && player.body[b].y === ny) {
+          crashGame("Chocaste con tu propia cola.");
+          return;
+        }
+      }
+      if (invader) {
+        for (var ib = 0; ib < invader.body.length; ib++) {
+          if (invader.body[ib].x === nx && invader.body[ib].y === ny) {
+            crashGame("Te chocó la serpiente invasora.");
+            return;
+          }
+        }
+      }
+
+      player.body.unshift({ x: nx, y: ny });
+      var ateIdx = -1;
+      for (var f = 0; f < fruits.length; f++) {
+        if (fruits[f].x === nx && fruits[f].y === ny) {
+          ateIdx = f;
+          break;
+        }
+      }
+      if (ateIdx >= 0) {
+        var oldCol = fruits[ateIdx].color;
+        fruits.splice(ateIdx, 1);
+        player.body.push({
+          x: player.body[player.body.length - 1].x,
+          y: player.body[player.body.length - 1].y
+        });
+        awardPoint(nx, ny);
+        spawnFruit(oldCol);
+      } else {
+        player.body.pop();
+      }
+    }
+
+    function stepSplitSnakes() {
+      var nextList = [];
+      for (var i = 0; i < splitSnakes.length; i++) {
+        var sp = splitSnakes[i];
+        var h = sp.body[0];
+        var choices = [];
+        for (var d = 0; d < DIRS.length; d++) {
+          var cand = DIRS[d];
+          if (sp.body.length > 1 && cand.x === -sp.dir.x && cand.y === -sp.dir.y) continue;
+          var tx = wrapCoord(h.x + cand.x, COLS);
+          var ty = wrapCoord(h.y + cand.y, ROWS);
+          if (!isCellBlocked(tx, ty)) {
+            var target = fruits[0] || { x: 8, y: 10 };
+            var dist = Math.abs(target.x - tx) + Math.abs(target.y - ty);
+            choices.push({ dir: cand, x: tx, y: ty, dist: dist });
+          }
+        }
+        if (choices.length === 0) continue;
+        choices.sort(function (a, b) { return a.dist - b.dist + (Math.random() - 0.5); });
+        var pick = choices[0];
+        sp.dir = pick.dir;
+        sp.body.unshift({ x: pick.x, y: pick.y });
+
+        var hitFruit = -1;
+        for (var f = 0; f < fruits.length; f++) {
+          if (fruits[f].x === pick.x && fruits[f].y === pick.y) {
+            hitFruit = f;
+            break;
+          }
+        }
+        if (hitFruit >= 0) {
+          var cFruit = fruits[hitFruit].color;
+          fruits.splice(hitFruit, 1);
+          sp.body.push({
+            x: sp.body[sp.body.length - 1].x,
+            y: sp.body[sp.body.length - 1].y
+          });
+          awardPoint(pick.x, pick.y);
+          spawnFruit(cFruit);
+        } else {
+          sp.body.pop();
+        }
+        nextList.push(sp);
+      }
+      splitSnakes = nextList;
+    }
+
+    function stepInvader() {
+      if (!invader) return;
+      var h = invader.body[0];
+      var turnOrder = [
+        invader.dirIdx,
+        (invader.dirIdx + 1) % 4,
+        (invader.dirIdx + 3) % 4
+      ];
+      var chosenIdx = invader.dirIdx;
+      for (var t = 0; t < turnOrder.length; t++) {
+        var idx = turnOrder[t];
+        var cand = DIRS[idx];
+        var tx = wrapCoord(h.x + cand.x, COLS);
+        var ty = wrapCoord(h.y + cand.y, ROWS);
+        if (!isCellBlocked(tx, ty)) {
+          chosenIdx = idx;
+          if (t === 0 && Math.random() < 0.72) break;
+          if (t > 0 && Math.random() < 0.55) break;
+        }
+      }
+      invader.dirIdx = chosenIdx;
+      var dir = DIRS[invader.dirIdx];
+      var nx = wrapCoord(h.x + dir.x, COLS);
+      var ny = wrapCoord(h.y + dir.y, ROWS);
+
+      invader.body.unshift({ x: nx, y: ny });
+      invader.body.pop();
+
+      if (player) {
+        for (var pb = 0; pb < player.body.length; pb++) {
+          if (player.body[pb].x === nx && player.body[pb].y === ny) {
+            crashGame("Te chocó la serpiente invasora.");
+            return;
+          }
+        }
+      }
+
+      invader.bombCd--;
+      if (invader.bombCd <= 0) {
+        invader.bombCd = Math.max(4, 7 - Math.floor(level / 4));
+        var backX = wrapCoord(nx - dir.x, COLS);
+        var backY = wrapCoord(ny - dir.y, ROWS);
+        if (!isCellBlocked(backX, backY)) {
+          bombs.push({ x: backX, y: backY, fuse: 6 });
+          sfxBomb();
+        }
+      }
+    }
+
+    function stepBombs() {
+      var kept = [];
+      for (var i = 0; i < bombs.length; i++) {
+        var bm = bombs[i];
+        bm.fuse--;
+        if (bm.fuse <= 0) {
+          for (var dx = -1; dx <= 1; dx++) {
+            for (var dy = -1; dy <= 1; dy++) {
+              var ex = bm.x + dx;
+              var ey = bm.y + dy;
+              if (player) {
+                for (var pb = 0; pb < player.body.length; pb++) {
+                  if (player.body[pb].x === ex && player.body[pb].y === ey) {
+                    crashGame("Te alcanzó una bomba de la invasora.");
+                    return;
+                  }
+                }
+              }
+            }
+          }
+          addPopup(bm.x, bm.y, "BOOM");
+        } else {
+          kept.push(bm);
+        }
+      }
+      bombs = kept;
+    }
+
+    function drawGrid() {
+      ctx.strokeStyle = "rgba(147, 197, 253, 0.38)";
+      ctx.lineWidth = 1;
+      for (var c = 0; c <= COLS; c++) {
+        var gx = OX + c * S;
+        ctx.beginPath(); ctx.moveTo(gx, OY); ctx.lineTo(gx, OY + ROWS * S); ctx.stroke();
+      }
+      for (var r = 0; r <= ROWS; r++) {
+        var gy = OY + r * S;
+        ctx.beginPath(); ctx.moveTo(OX, gy); ctx.lineTo(OX + COLS * S, gy); ctx.stroke();
+      }
+    }
+
+    function drawBarriers() {
+      for (var i = 0; i < barriers.length; i++) {
+        var b = barriers[i];
+        var x = OX + b.x * S + 2;
+        var y = OY + b.y * S + 4;
+        var w = b.w * S - 4;
+        var h = S - 8;
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, w, h);
+      }
+    }
+
+    function drawSkulls() {
+      for (var i = 0; i < skulls.length; i++) {
+        var cx = OX + skulls[i].x * S + S / 2;
+        var cy = OY + skulls[i].y * S + S / 2;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, S * 0.43, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#475569";
+        ctx.beginPath();
+        ctx.arc(cx, cy - 2, S * 0.23, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillRect(cx - 3.5, cy + 1, 7, 4);
+
+        ctx.fillStyle = "#f8fbff";
+        ctx.beginPath();
+        ctx.arc(cx - 2.2, cy - 2.2, 1.5, 0, Math.PI * 2);
+        ctx.arc(cx + 2.2, cy - 2.2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawFruits() {
+      for (var i = 0; i < fruits.length; i++) {
+        var cx = OX + fruits[i].x * S + S / 2;
+        var cy = OY + fruits[i].y * S + S / 2;
+        ctx.fillStyle = fruits[i].color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, S * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    }
+
+    function drawBombs() {
+      for (var i = 0; i < bombs.length; i++) {
+        var bm = bombs[i];
+        var cx = OX + bm.x * S + S / 2;
+        var cy = OY + bm.y * S + S / 2;
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(cx, cy, S * 0.33, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = bm.fuse <= 2 ? "#fef08a" : "#f97316";
+        ctx.beginPath();
+        ctx.arc(cx + 5, cy - 5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawSnakeCrisp(s, dirVec, labelText) {
+      if (!s || !s.body || s.body.length === 0) return;
+      for (var b = s.body.length - 1; b >= 0; b--) {
+        var seg = s.body[b];
+        var cx = OX + seg.x * S + S / 2;
+        var cy = OY + seg.y * S + S / 2;
+        var rad = b === 0 ? S * 0.45 : Math.max(5.8, S * (0.38 - b * 0.012));
+        ctx.fillStyle = b === 0 ? s.headColor : s.color;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#0f172a";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (b === 0 && dirVec) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.atan2(dirVec.y, dirVec.x));
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-2.5, -4.5);
+          ctx.lineTo(4.5, 0);
+          ctx.lineTo(-2.5, 4.5);
+          ctx.stroke();
+          ctx.restore();
+
+          if (labelText) {
+            ctx.fillStyle = "#dc2626";
+            ctx.font = "bold 11px Arial";
+            ctx.fillText(labelText, cx - 20, cy - 12);
+          }
+        }
+      }
+    }
+
+    function drawPopups() {
+      for (var i = 0; i < popups.length; i++) {
+        var p = popups[i];
+        var px = OX + p.x * S + S / 2;
+        var py = OY + p.y * S - (700 - p.life) * 0.025;
+        ctx.fillStyle = p.text === "BOOM" ? "#dc2626" : "#0284c7";
+        ctx.font = "bold 12px Arial";
+        ctx.fillText(p.text, px - 12, py);
+      }
+    }
+
+    function render() {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+      drawGrid();
+      drawBarriers();
+      drawSkulls();
+      drawFruits();
+      drawBombs();
+      for (var sp = 0; sp < splitSnakes.length; sp++) {
+        drawSnakeCrisp(splitSnakes[sp], splitSnakes[sp].dir, null);
+      }
+      if (player) {
+        drawSnakeCrisp(player, DIRS[player.dirIdx], null);
+      }
+      if (invader) {
+        drawSnakeCrisp(invader, DIRS[invader.dirIdx], invader.label);
+      }
+      drawPopups();
+    }
+
+    function turn(delta) {
+      getActx();
+      if (state !== "play" || !player) return;
+      player.dirIdx = (player.dirIdx + delta + 4) % 4;
+      render();
+    }
+
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft" || ev.key === "a" || ev.key === "A") {
+        ev.preventDefault();
+        turn(-1);
+      } else if (ev.key === "ArrowRight" || ev.key === "d" || ev.key === "D") {
+        ev.preventDefault();
+        turn(1);
+      } else if (ev.key === " " || ev.key === "s" || ev.key === "S") {
+        ev.preventDefault();
+        splitAtWill();
+      }
+    });
+
+    btnLeft.addEventListener("click", function () { turn(-1); });
+    btnSplit.addEventListener("click", splitAtWill);
+    btnRestart.addEventListener("click", startNewGame);
+    btnRight.addEventListener("click", function () { turn(1); });
+    alertBtn.addEventListener("click", function () {
+      if (state === "pause") togglePause();
+      else startNewGame();
+    });
+    btnPause.addEventListener("click", togglePause);
+    btnSet.addEventListener("click", function () {
+      settingsBox.style.display = settingsBox.style.display === "block" ? "none" : "block";
+    });
+    optClose.addEventListener("click", function () {
+      settingsBox.style.display = "none";
+    });
+    optSnd.addEventListener("click", function () {
+      sndOn = !sndOn;
+      optSnd.textContent = "Sonido: " + (sndOn ? "Activado" : "Desactivado");
+      if (sndOn) { getActx(); sfxEat(); }
+    });
+
+    syncLevelObstacles();
+    initEntities();
+    updateHud();
+    render();
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(80, ts - lastTs);
+      lastTs = ts;
+
+      var nextPop = [];
+      for (var i = 0; i < popups.length; i++) {
+        popups[i].life -= dt;
+        if (popups[i].life > 0) nextPop.push(popups[i]);
+      }
+      popups = nextPop;
+
+      if (state === "play") {
+        stepTimer += dt;
+        while (stepTimer >= stepInterval && state === "play") {
+          stepTimer -= stepInterval;
+          stepPlayer();
+          if (state === "play") stepSplitSnakes();
+          if (state === "play") stepInvader();
+          if (state === "play") stepBombs();
+        }
+      }
+
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>
